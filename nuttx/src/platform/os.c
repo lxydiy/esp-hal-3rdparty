@@ -25,7 +25,9 @@
 #include <nuttx/queue.h>
 #include <nuttx/mqueue.h>
 #include <nuttx/kmalloc.h>
+#include <nuttx/fs/fs.h>
 #include <semaphore.h>
+#include <fcntl.h>
 #include <unistd.h>
 #include <sys/types.h>
 #include <nuttx/sched.h>
