@@ -1310,6 +1310,7 @@ int esp_os_create_task_pinned_to_core(esp_os_task_function_t task_func,
                                       int core_id)
 {
   FAR struct tcb_s *tcb;
+  posix_spawnattr_t attr;
   FAR struct task_wrapper_args_s *wrapper_args;
   FAR char *argv[2];
   char ptr_buf[32];
@@ -1328,6 +1329,10 @@ int esp_os_create_task_pinned_to_core(esp_os_task_function_t task_func,
   argv[0] = ptr_buf;
   argv[1] = NULL;
 
+  posix_spawnattr_init(&attr);
+  posix_spawnattr_setstacksize(&attr, (size_t)stack_size);
+  posix_spawnattr_setpriority(&attr, priority);
+
   tcb = kmm_zalloc(sizeof(struct tcb_s));
   if (tcb == NULL)
     {
@@ -1337,9 +1342,7 @@ int esp_os_create_task_pinned_to_core(esp_os_task_function_t task_func,
 
   tcb->flags = TCB_FLAG_TTYPE_KERNEL | TCB_FLAG_FREE_TCB;
 
-  ret = nxtask_init(tcb, name, priority,
-                    NULL, stack_size,
-                    task_wrapper_entry, argv, NULL, NULL);
+  ret = nxtask_init(tcb, name, task_wrapper_entry, NULL, &attr, argv, NULL);
   if (ret < 0)
     {
       kmm_free(wrapper_args);
